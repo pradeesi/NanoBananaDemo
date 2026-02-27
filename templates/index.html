@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Cloud - NanoBanana Ramadan</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <div class="stars-bg"></div>
+    <div class="mesh-gradient"></div>
+
+    <a href="/settings" class="settings-btn" title="Admin Settings">
+        <i class="fas fa-cog"></i>
+    </a>
+
+    <div class="app-container">
+        <header class="app-header">
+            <div class="logo-container">
+                <img src="{{ url_for('static', filename='images/google-cloud-logo.svg') }}" alt="Google Cloud"
+                    class="gc-logo">
+            </div>
+            <h1 class="title">Ramadan Kareem</h1>
+            <p class="subtitle">Powered by Google GenAI Models</p>
+        </header>
+
+        <main class="main-content">
+            <!-- Step 1: Camera Capture -->
+            <section id="capture-step" class="glass-panel active-step">
+                <div class="camera-wrapper">
+                    <video id="webcam" autoplay playsinline></video>
+                    <canvas id="canvas" style="display:none;"></canvas>
+                    <div class="camera-overlay"></div>
+                </div>
+                <div class="controls">
+                    <button id="capture-btn" class="btn btn-primary btn-large">
+                        <i class="fas fa-camera"></i> Capture Memory
+                    </button>
+                </div>
+            </section>
+
+            <!-- Step 2: Prompt Selection -->
+            <section id="prompt-step" class="glass-panel hidden">
+                <div class="preview-container">
+                    <img id="captured-preview" src="" alt="Captured Image">
+                </div>
+
+                <h2 class="section-title">Select Your Ramadan Theme</h2>
+
+                <div class="prompts-grid">
+                    {% for prompt in prompts %}
+                    <div class="prompt-chip" onclick="selectPrompt(this)">
+                        {{ prompt }}
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="custom-prompt-container">
+                    <input type="text" id="custom-prompt" placeholder="Or type your own creative prompt..."
+                        class="glass-input">
+                </div>
+
+                <div class="action-buttons">
+                    <button id="retake-btn" class="btn btn-secondary">
+                        <i class="fas fa-redo"></i> Retake
+                    </button>
+                    <button id="generate-btn" class="btn btn-primary" disabled>
+                        <i class="fas fa-magic"></i> Generate Magic
+                    </button>
+                </div>
+            </section>
+
+            <!-- Step 3: Loading -->
+            <section id="loading-step" class="glass-panel hidden center-items">
+                <div class="loader">
+                    <div class="google-spinner"></div>
+                </div>
+                <h3 class="loading-text">Applying NanoBanana Magic...</h3>
+                <p class="loading-subtext">This will take just a moment.</p>
+            </section>
+
+            <!-- Step 4: Result -->
+            <section id="result-step" class="glass-panel hidden content-row">
+                <div class="result-image-container">
+                    <img id="final-image" src="" alt="Edited Image">
+                </div>
+                <div class="qr-container">
+                    <h3 class="qr-title">Download your memory</h3>
+                    <div id="qrcode" class="qr-code"></div>
+                    <p class="qr-instruction">Scan with your mobile device to save this image</p>
+                    <button id="restart-btn" class="btn btn-primary mt-4">
+                        <i class="fas fa-home"></i> Start Over
+                    </button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Hidden input to pass active camera to JS -->
+    <input type="hidden" id="active-camera-setting" value="{{ active_camera }}">
+
+    <!-- QRCode JS library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+
+</html>

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings - NanoBanana Ramadan</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    .settings-container {
+      max-width: 800px;
+      margin: 0 auto;
+      text-align: left;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: var(--accent-gold);
+      font-weight: 600;
+    }
+
+    .prompt-item {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .remove-prompt {
+      background: rgba(234, 67, 53, 0.2);
+      color: var(--primary-red);
+      border: 1px solid rgba(234, 67, 53, 0.4);
+      padding: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .remove-prompt:hover {
+      background: rgba(234, 67, 53, 0.4);
+    }
+
+    .add-prompt {
+      background: rgba(52, 168, 83, 0.2);
+      color: var(--primary-green);
+      border: 1px solid rgba(52, 168, 83, 0.4);
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .add-prompt:hover {
+      background: rgba(52, 168, 83, 0.4);
+    }
+
+    select.glass-input {
+      appearance: none;
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: white;
+      cursor: pointer;
+    }
+
+    .toggle-section {
+      padding: 15px;
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+    }
+
+    .success-msg {
+      color: var(--primary-green);
+      margin-top: 10px;
+      display: none;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="stars-bg"></div>
+  <div class="mesh-gradient"></div>
+
+  <div class="app-container">
+    <header class="app-header">
+      <h1 class="title">Admin Settings</h1>
+      <p class="subtitle">Configure the NanoBanana Experience</p>
+    </header>
+
+    <main class="main-content">
+      <section class="glass-panel active-step settings-container">
+        <form id="settings-form">
+
+          <div class="form-group">
+            <label>Camera Selection</label>
+            <select id="camera-id" class="glass-input">
+              <option value="default">Default System Camera</option>
+              <!-- JS will populate other cameras options -->
+            </select>
+            <small style="color:var(--text-muted); margin-top:5px; display:block;">Select the specific webcam device if
+              multiple are attached.</small>
+          </div>
+
+          <div class="form-group">
+            <label>Model Version</label>
+            <select id="model-id" class="glass-input">
+              <option value="gemini-3.1-flash-image-preview" {% if settings.model_id=='gemini-3.1-flash-image-preview'
+                %}selected{% endif %}>Nano Banana 2: Gemini 3.1 Flash Image Preview (Fastest)</option>
+              <option value="gemini-3-pro-image-preview" {% if settings.model_id=='gemini-3-pro-image-preview'
+                %}selected{% endif %}>Nano Banana Pro: Gemini 3 Pro Image (High Fidelity)</option>
+              <option value="gemini-2.5-flash-image" {% if settings.model_id=='gemini-2.5-flash-image' %}selected{%
+                endif %}>Nano Banana: Gemini 2.5 Flash Image (Legacy)</option>
+            </select>
+          </div>
+
+          <div class="form-group toggle-section">
+            <label class="checkbox-label">
+              <input type="checkbox" id="use-vertex" {% if settings.use_vertex_ai %}checked{% endif %}>
+              Use Vertex AI (Service Account) instead of API Key
+            </label>
+
+            <div id="vertex-fields"
+              style="margin-top:15px; display: {% if settings.use_vertex_ai %}block{% else %}none{% endif %};">
+              <label>GCP Project ID</label>
+              <input type="text" id="gcp-project" class="glass-input" value="{{ settings.gcp_project_id }}"
+                placeholder="your-project-123">
+              <label style="margin-top:10px;">GCP Location</label>
+              <input type="text" id="gcp-location" class="glass-input" value="{{ settings.gcp_location }}"
+                placeholder="us-central1">
+            </div>
+
+            <div id="apikey-fields"
+              style="margin-top:15px; display: {% if not settings.use_vertex_ai %}block{% else %}none{% endif %};">
+              <label>Google GenAI API Key</label>
+              <input type="password" id="api-key" class="glass-input" value="{{ settings.api_key }}">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Initial Ramadan Prompts (8-10 Recommended)</label>
+            <div id="prompts-list">
+              {% for prompt in settings.prompts %}
+              <div class="prompt-item">
+                <input type="text" class="glass-input prompt-input" value="{{ prompt }}">
+                <button type="button" class="remove-prompt" onclick="this.parentElement.remove()"><i
+                    class="fas fa-trash"></i></button>
+              </div>
+              {% endfor %}
+            </div>
+            <button type="button" class="add-prompt" id="add-prompt-btn"><i class="fas fa-plus"></i> Add New
+              Prompt</button>
+          </div>
+
+          <div class="controls" style="margin-top: 2rem;">
+            <button type="button" id="save-btn" class="btn btn-primary btn-large"
+              style="width:100%; justify-content:center;">
+              <i class="fas fa-save"></i> Save Configuration
+            </button>
+          </div>
+          <div id="status-msg" class="success-msg">Settings saved successfully! Redirecting...</div>
+
+          <div class="controls" style="margin-top: 1rem;">
+            <a href="/" class="btn btn-secondary" style="width:100%; justify-content:center; text-decoration:none;">
+              <i class="fas fa-arrow-left"></i> Back to App
+            </a>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const useVertexCb = document.getElementById('use-vertex');
+      const vertexFields = document.getElementById('vertex-fields');
+      const apikeyFields = document.getElementById('apikey-fields');
+      const promptsList = document.getElementById('prompts-list');
+      const addPromptBtn = document.getElementById('add-prompt-btn');
+      const saveBtn = document.getElementById('save-btn');
+      const statusMsg = document.getElementById('status-msg');
+      const cameraSelect = document.getElementById('camera-id');
+
+      // Toggle logic for Vertex AI vs API Key
+      useVertexCb.addEventListener('change', () => {
+        if (useVertexCb.checked) {
+          vertexFields.style.display = 'block';
+          apikeyFields.style.display = 'none';
+        } else {
+          vertexFields.style.display = 'none';
+          apikeyFields.style.display = 'block';
+        }
+      });
+
+      // Populate Camera Devices
+      try {
+        // Request permission first to enumerate labels properly
+        await navigator.mediaDevices.getUserMedia({ video: true });
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const videoInputs = devices.filter(d => d.kind === 'videoinput');
+
+        let selectedCamId = "{{ settings.camera_id }}";
+
+        videoInputs.forEach((device, index) => {
+          const label = device.label || `Camera ${index + 1}`;
+          const opt = document.createElement('option');
+          opt.value = device.deviceId;
+          opt.text = label;
+          if (selectedCamId === device.deviceId) {
+            opt.selected = true;
+          }
+          cameraSelect.appendChild(opt);
+        });
+      } catch (e) {
+        console.error("Camera error:", e);
+      }
+
+      // ADD prompt logic
+      addPromptBtn.addEventListener('click', () => {
+        const div = document.createElement('div');
+        div.className = 'prompt-item';
+        div.innerHTML = `
+                    <input type="text" class="glass-input prompt-input" value="A beautiful new Ramadan scene...">
+                    <button type="button" class="remove-prompt" onclick="this.parentElement.remove()"><i class="fas fa-trash"></i></button>
+                `;
+        promptsList.appendChild(div);
+      });
+
+      // Save logic
+      saveBtn.addEventListener('click', async () => {
+        const prompts = Array.from(document.querySelectorAll('.prompt-input')).map(input => input.value.trim()).filter(v => v);
+
+        const payload = {
+          prompts: prompts,
+          camera_id: cameraSelect.value,
+          model_id: document.getElementById('model-id').value,
+          use_vertex_ai: useVertexCb.checked,
+          api_key: document.getElementById('api-key').value,
+          gcp_project_id: document.getElementById('gcp-project').value,
+          gcp_location: document.getElementById('gcp-location').value
+        };
+
+        try {
+          const res = await fetch('/api/settings', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if (res.ok) {
+            statusMsg.style.display = 'block';
+            statusMsg.style.color = 'var(--primary-green)';
+            statusMsg.innerText = 'Settings saved. Redirecting to app...';
+            setTimeout(() => window.location.href = '/', 1500);
+          } else {
+            throw new Error('Save failed on server');
+          }
+        } catch (e) {
+          statusMsg.style.display = 'block';
+          statusMsg.style.color = 'var(--primary-red)';
+          statusMsg.innerText = 'Error saving settings: ' + e;
+        }
+      });
+    });
+  </script>
+</body>
+
+</html>
